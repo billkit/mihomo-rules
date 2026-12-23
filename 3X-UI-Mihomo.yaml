@@ -42,7 +42,7 @@ rule-providers:
     url: https://gh-proxy.com/https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/geolocation-cn.mrs
     path: "./ruleset/geolocation-cn.mrs"
     interval: 86400
-  cn:
+  cn-domain:
     type: http
     format: mrs
     behavior: domain
@@ -189,111 +189,6 @@ rule-providers:
     url: https://gh-proxy.com/https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/blizzard.mrs
     path: "./ruleset/blizzard.mrs"
     interval: 86400
-  coursera:
-    type: http
-    format: mrs
-    behavior: domain
-    url: https://gh-proxy.com/https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/coursera.mrs
-    path: "./ruleset/coursera.mrs"
-    interval: 86400
-  edx:
-    type: http
-    format: mrs
-    behavior: domain
-    url: https://gh-proxy.com/https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/edx.mrs
-    path: "./ruleset/edx.mrs"
-    interval: 86400
-  udemy:
-    type: http
-    format: mrs
-    behavior: domain
-    url: https://gh-proxy.com/https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/udemy.mrs
-    path: "./ruleset/udemy.mrs"
-    interval: 86400
-  khanacademy:
-    type: http
-    format: mrs
-    behavior: domain
-    url: https://gh-proxy.com/https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/khanacademy.mrs
-    path: "./ruleset/khanacademy.mrs"
-    interval: 86400
-  category-scholar-!cn:
-    type: http
-    format: mrs
-    behavior: domain
-    url: https://gh-proxy.com/https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/category-scholar-!cn.mrs
-    path: "./ruleset/category-scholar-!cn.mrs"
-    interval: 86400
-  paypal:
-    type: http
-    format: mrs
-    behavior: domain
-    url: https://gh-proxy.com/https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/paypal.mrs
-    path: "./ruleset/paypal.mrs"
-    interval: 86400
-  visa:
-    type: http
-    format: mrs
-    behavior: domain
-    url: https://gh-proxy.com/https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/visa.mrs
-    path: "./ruleset/visa.mrs"
-    interval: 86400
-  mastercard:
-    type: http
-    format: mrs
-    behavior: domain
-    url: https://gh-proxy.com/https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/mastercard.mrs
-    path: "./ruleset/mastercard.mrs"
-    interval: 86400
-  stripe:
-    type: http
-    format: mrs
-    behavior: domain
-    url: https://gh-proxy.com/https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/stripe.mrs
-    path: "./ruleset/stripe.mrs"
-    interval: 86400
-  wise:
-    type: http
-    format: mrs
-    behavior: domain
-    url: https://gh-proxy.com/https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/wise.mrs
-    path: "./ruleset/wise.mrs"
-    interval: 86400
-  aws:
-    type: http
-    format: mrs
-    behavior: domain
-    url: https://gh-proxy.com/https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/aws.mrs
-    path: "./ruleset/aws.mrs"
-    interval: 86400
-  azure:
-    type: http
-    format: mrs
-    behavior: domain
-    url: https://gh-proxy.com/https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/azure.mrs
-    path: "./ruleset/azure.mrs"
-    interval: 86400
-  digitalocean:
-    type: http
-    format: mrs
-    behavior: domain
-    url: https://gh-proxy.com/https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/digitalocean.mrs
-    path: "./ruleset/digitalocean.mrs"
-    interval: 86400
-  heroku:
-    type: http
-    format: mrs
-    behavior: domain
-    url: https://gh-proxy.com/https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/heroku.mrs
-    path: "./ruleset/heroku.mrs"
-    interval: 86400
-  dropbox:
-    type: http
-    format: mrs
-    behavior: domain
-    url: https://gh-proxy.com/https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/dropbox.mrs
-    path: "./ruleset/dropbox.mrs"
-    interval: 86400
   geolocation-!cn:
     type: http
     format: mrs
@@ -330,13 +225,23 @@ rule-providers:
     path: "./ruleset/telegram-ip.mrs"
     interval: 86400
 proxy-groups:
+- name: "🔄 故障转移"
+  type: fallback
+  url: https://www.gstatic.com/generate_204
+  interval: 300
+  lazy: false
+  include-all-proxies: true
+  filter: "^((?!(DIRECT|REJECT)).)*$"
+
 - type: select
   name: "🚀 节点选择"
   proxies:
+  - "🔄 故障转移"
   - "⚡ 自动选择"
   - DIRECT
   - REJECT
   include-all-proxies: true
+
 - name: "⚡ 自动选择"
   type: url-test
   url: https://www.gstatic.com/generate_204
@@ -354,13 +259,7 @@ proxy-groups:
   name: "💬 AI 服务"
   proxies:
   - "🚀 节点选择"
-  - DIRECT
-  - REJECT
-  include-all-proxies: true
-- type: select
-  name: "📺 哔哩哔哩"
-  proxies:
-  - "🚀 节点选择"
+  - "🔄 故障转移"
   - DIRECT
   - REJECT
   include-all-proxies: true
@@ -368,34 +267,25 @@ proxy-groups:
   name: "📹 油管视频"
   proxies:
   - "🚀 节点选择"
+  - "🔄 故障转移"
   - DIRECT
   - REJECT
   include-all-proxies: true
+
 - type: select
   name: "🔍 谷歌服务"
   proxies:
   - "🚀 节点选择"
+  - "🔄 故障转移"
   - DIRECT
   - REJECT
   include-all-proxies: true
-- type: select
-  name: "🏠 私有网络"
-  proxies:
-  - DIRECT
-  - "🚀 节点选择"
-  - REJECT
-  include-all-proxies: true
-- type: select
-  name: "🔒 国内服务"
-  proxies:
-  - DIRECT
-  - "🚀 节点选择"
-  - REJECT
-  include-all-proxies: true
+
 - type: select
   name: "📲 电报消息"
   proxies:
   - "🚀 节点选择"
+  - "🔄 故障转移"
   - DIRECT
   - REJECT
   include-all-proxies: true
@@ -403,13 +293,15 @@ proxy-groups:
   name: "🐱 Github"
   proxies:
   - "🚀 节点选择"
+  - "🔄 故障转移"
   - DIRECT
   - REJECT
   include-all-proxies: true
 - type: select
-  name: Ⓜ️ 微软服务
+  name: "Ⓜ️ 微软服务"
   proxies:
   - "🚀 节点选择"
+  - "🔄 故障转移"
   - DIRECT
   - REJECT
   include-all-proxies: true
@@ -417,55 +309,17 @@ proxy-groups:
   name: "🍏 苹果服务"
   proxies:
   - "🚀 节点选择"
+  - "🔄 故障转移"
   - DIRECT
   - REJECT
   include-all-proxies: true
-- type: select
-  name: "🌐 社交媒体"
-  proxies:
-  - "🚀 节点选择"
-  - DIRECT
-  - REJECT
-  include-all-proxies: true
-- type: select
-  name: "🎬 流媒体"
-  proxies:
-  - "🚀 节点选择"
-  - DIRECT
-  - REJECT
-  include-all-proxies: true
-- type: select
-  name: "🎮 游戏平台"
-  proxies:
-  - "🚀 节点选择"
-  - DIRECT
-  - REJECT
-  include-all-proxies: true
-- type: select
-  name: "📚 教育资源"
-  proxies:
-  - "🚀 节点选择"
-  - DIRECT
-  - REJECT
-  include-all-proxies: true
-- type: select
-  name: "💰 金融服务"
-  proxies:
-  - "🚀 节点选择"
-  - DIRECT
-  - REJECT
-  include-all-proxies: true
-- type: select
-  name: "☁️ 云服务"
-  proxies:
-  - "🚀 节点选择"
-  - DIRECT
-  - REJECT
-  include-all-proxies: true
+
+
 - type: select
   name: "🌐 非中国"
   proxies:
   - "🚀 节点选择"
+  - "🔄 故障转移"
   - DIRECT
   - REJECT
   include-all-proxies: true
@@ -473,55 +327,26 @@ proxy-groups:
   name: "🐟 漏网之鱼"
   proxies:
   - "🚀 节点选择"
+  - "🔄 故障转移"
   - DIRECT
   - REJECT
   include-all-proxies: true
 rules:
+- "RULE-SET,private-ip,DIRECT,no-resolve"
 - "RULE-SET,category-ads-all,🛑 广告拦截"
+- "RULE-SET,google-ip,🔍 谷歌服务,no-resolve"
+- "RULE-SET,telegram-ip,📲 电报消息,no-resolve"
 - "RULE-SET,category-ai-!cn,💬 AI 服务"
-- "RULE-SET,bilibili,📺 哔哩哔哩"
 - "RULE-SET,youtube,📹 油管视频"
 - "RULE-SET,google,🔍 谷歌服务"
-- "RULE-SET,geolocation-cn,🔒 国内服务"
-- "RULE-SET,cn,🔒 国内服务"
+- "RULE-SET,geolocation-cn,DIRECT"
 - "RULE-SET,github,🐱 Github"
 - "RULE-SET,gitlab,🐱 Github"
-- RULE-SET,microsoft,Ⓜ️ 微软服务
+- "RULE-SET,microsoft,Ⓜ️ 微软服务"
+- IP-CIDR,17.0.0.0/8,DIRECT
 - "RULE-SET,apple,🍏 苹果服务"
-- "RULE-SET,facebook,🌐 社交媒体"
-- "RULE-SET,instagram,🌐 社交媒体"
-- "RULE-SET,twitter,🌐 社交媒体"
-- "RULE-SET,tiktok,🌐 社交媒体"
-- "RULE-SET,linkedin,🌐 社交媒体"
-- "RULE-SET,netflix,🎬 流媒体"
-- "RULE-SET,hulu,🎬 流媒体"
-- "RULE-SET,disney,🎬 流媒体"
-- "RULE-SET,hbo,🎬 流媒体"
-- "RULE-SET,amazon,🎬 流媒体"
-- "RULE-SET,bahamut,🎬 流媒体"
-- "RULE-SET,steam,🎮 游戏平台"
-- "RULE-SET,epicgames,🎮 游戏平台"
-- "RULE-SET,ea,🎮 游戏平台"
-- "RULE-SET,ubisoft,🎮 游戏平台"
-- "RULE-SET,blizzard,🎮 游戏平台"
-- "RULE-SET,coursera,📚 教育资源"
-- "RULE-SET,edx,📚 教育资源"
-- "RULE-SET,udemy,📚 教育资源"
-- "RULE-SET,khanacademy,📚 教育资源"
-- "RULE-SET,category-scholar-!cn,📚 教育资源"
-- "RULE-SET,paypal,💰 金融服务"
-- "RULE-SET,visa,💰 金融服务"
-- "RULE-SET,mastercard,💰 金融服务"
-- "RULE-SET,stripe,💰 金融服务"
-- "RULE-SET,wise,💰 金融服务"
-- RULE-SET,aws,☁️ 云服务
-- RULE-SET,azure,☁️ 云服务
-- RULE-SET,digitalocean,☁️ 云服务
-- RULE-SET,heroku,☁️ 云服务
-- RULE-SET,dropbox,☁️ 云服务
+- "RULE-SET,cn-domain,DIRECT"
+- "RULE-SET,cn-ip,DIRECT,no-resolve"
 - "RULE-SET,geolocation-!cn,🌐 非中国"
-- "RULE-SET,google-ip,🔍 谷歌服务,no-resolve"
-- "RULE-SET,private-ip,🏠 私有网络,no-resolve"
-- "RULE-SET,cn-ip,🔒 国内服务,no-resolve"
-- "RULE-SET,telegram-ip,📲 电报消息,no-resolve"
 - "MATCH,🐟 漏网之鱼"
+
